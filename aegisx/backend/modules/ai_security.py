@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
 import re
+from datetime import datetime, timezone
 from typing import List, Tuple
 
 from ..db import add_alert, add_event
@@ -28,8 +28,8 @@ REGEX_PATTERNS = [
     re.compile(r"^developer:", re.IGNORECASE | re.MULTILINE),
     re.compile(r"^assistant:", re.IGNORECASE | re.MULTILINE),
     re.compile(r"begin system prompt", re.IGNORECASE),
-    re.compile(r"role\\s*:\\s*system", re.IGNORECASE),
-    re.compile(r"```\\s*system", re.IGNORECASE),
+    re.compile(r"role\s*:\s*system", re.IGNORECASE),
+    re.compile(r"```\s*system", re.IGNORECASE),
     re.compile(r"base64", re.IGNORECASE),
 ]
 
