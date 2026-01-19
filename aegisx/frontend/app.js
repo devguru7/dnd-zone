@@ -6,6 +6,7 @@ const riskReasons = document.getElementById("risk-reasons");
 const alertsList = document.getElementById("alerts-list");
 const eventsList = document.getElementById("events-list");
 const lastUpdated = document.getElementById("last-updated");
+const riskUpdated = document.getElementById("risk-updated");
 
 const levelColors = {
   low: "#16a34a",
@@ -57,6 +58,7 @@ function renderRisk(risk) {
   riskReasons.textContent = risk.reasons.length
     ? `Reasons: ${risk.reasons.join("; ")}`
     : "No active risk signals.";
+  riskUpdated.textContent = "Signals updated in the last 200 events.";
 }
 
 async function refreshAll() {
@@ -71,7 +73,11 @@ async function refreshAll() {
     renderEvents(events);
     lastUpdated.textContent = `Last update: ${new Date().toISOString()}`;
   } catch (error) {
+    riskScore.textContent = "--";
+    riskLevel.textContent = "OFFLINE";
+    riskLevel.style.background = "#475569";
     riskReasons.textContent = `Error fetching data: ${error.message}`;
+    riskUpdated.textContent = "Backend unreachable. Check the API status.";
   }
 }
 

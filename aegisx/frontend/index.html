@@ -7,75 +7,146 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
   <style>
     :root {
-      color-scheme: light dark;
+      color-scheme: light;
+      --bg: #0b1120;
+      --card: #111827;
+      --card-border: #1f2937;
+      --muted: #94a3b8;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --text: #e2e8f0;
+      --accent: #38bdf8;
+    }
+    * {
+      box-sizing: border-box;
     }
     body {
       font-family: "Inter", sans-serif;
       margin: 0;
-      background: #0f172a;
-      color: #e2e8f0;
+      background: radial-gradient(circle at top, #111827 0%, var(--bg) 55%);
+      color: var(--text);
     }
     header {
-      padding: 24px;
-      background: #111827;
+      padding: 28px 32px;
+      background: linear-gradient(90deg, #0f172a 0%, #111827 50%, #0f172a 100%);
       border-bottom: 1px solid #1f2937;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
     header h1 {
-      margin: 0 0 8px;
-      font-size: 24px;
+      margin: 0;
+      font-size: 26px;
+    }
+    header p {
+      margin: 0;
+      color: var(--muted);
     }
     main {
-      padding: 24px;
+      padding: 28px 32px 40px;
       display: grid;
       gap: 24px;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    }
+    .grid {
+      display: grid;
+      gap: 20px;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
     }
     .card {
-      background: #1e293b;
-      border-radius: 12px;
-      padding: 16px;
-      border: 1px solid #334155;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 18px;
+      border: 1px solid var(--card-border);
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.25);
     }
     .card h2 {
       margin-top: 0;
       font-size: 18px;
     }
     .risk-score {
-      font-size: 42px;
+      font-size: 48px;
       font-weight: 700;
     }
     .risk-level {
-      display: inline-block;
-      padding: 4px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
       border-radius: 999px;
       font-weight: 600;
-      margin-top: 6px;
-    }
-    .actions button {
-      margin-right: 8px;
       margin-top: 8px;
-      background: #2563eb;
+    }
+    .risk-meta {
+      color: var(--muted);
+      margin-top: 12px;
+    }
+    .actions {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    }
+    .btn {
+      background: var(--primary);
       border: none;
       color: white;
-      padding: 8px 12px;
-      border-radius: 8px;
+      padding: 10px 14px;
+      border-radius: 10px;
       cursor: pointer;
+      font-weight: 600;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .btn:hover {
+      transform: translateY(-1px);
+      background: var(--primary-dark);
+    }
+    .btn.secondary {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      color: var(--text);
+    }
+    .btn.ghost {
+      background: transparent;
+      border: 1px solid #334155;
+      color: var(--text);
     }
     ul {
       list-style: none;
       padding: 0;
       margin: 0;
+      display: grid;
+      gap: 12px;
     }
     li {
-      padding: 8px 0;
-      border-bottom: 1px solid #334155;
-    }
-    li:last-child {
-      border-bottom: none;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #0f172a;
+      border: 1px solid #1e293b;
     }
     .timestamp {
       font-size: 12px;
-      color: #94a3b8;
+      color: var(--muted);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #0f172a;
+      background: #38bdf8;
+    }
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .footer {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 6px;
     }
   </style>
 </head>
@@ -85,32 +156,49 @@
     <p>Live risk intelligence, deception telemetry, and AI prompt protection.</p>
   </header>
   <main>
-    <section class="card" id="risk-card">
-      <h2>Risk Score</h2>
-      <div class="risk-score" id="risk-score">--</div>
-      <div class="risk-level" id="risk-level">loading...</div>
-      <p id="risk-reasons"></p>
+    <section class="grid">
+      <section class="card" id="risk-card">
+        <div class="section-title">
+          <h2>Risk Score</h2>
+          <span class="badge">Unified</span>
+        </div>
+        <div class="risk-score" id="risk-score">--</div>
+        <div class="risk-level" id="risk-level">loading...</div>
+        <p class="risk-meta" id="risk-reasons"></p>
+        <p class="footer" id="risk-updated">Telemetry aligned with MITRE-style signal chains.</p>
+      </section>
+
+      <section class="card">
+        <div class="section-title">
+          <h2>Quick Actions</h2>
+          <span class="badge">Demo</span>
+        </div>
+        <div class="actions">
+          <button class="btn" id="refresh">Refresh</button>
+          <button class="btn secondary" id="heartbeat">Send Heartbeat</button>
+          <button class="btn ghost" id="fake-access">Trigger Fake Asset</button>
+          <button class="btn ghost" id="ai-check">Run AI Check</button>
+        </div>
+        <p class="timestamp" id="last-updated">Last update: --</p>
+      </section>
     </section>
 
-    <section class="card">
-      <h2>Quick Actions</h2>
-      <div class="actions">
-        <button id="refresh">Refresh</button>
-        <button id="heartbeat">Send Heartbeat</button>
-        <button id="fake-access">Trigger Fake Asset</button>
-        <button id="ai-check">Run AI Check</button>
-      </div>
-      <p class="timestamp" id="last-updated">Last update: --</p>
-    </section>
+    <section class="grid">
+      <section class="card">
+        <div class="section-title">
+          <h2>Alerts</h2>
+          <span class="badge">High Signal</span>
+        </div>
+        <ul id="alerts-list"></ul>
+      </section>
 
-    <section class="card">
-      <h2>Alerts</h2>
-      <ul id="alerts-list"></ul>
-    </section>
-
-    <section class="card">
-      <h2>Event Timeline</h2>
-      <ul id="events-list"></ul>
+      <section class="card">
+        <div class="section-title">
+          <h2>Event Timeline</h2>
+          <span class="badge">Telemetry</span>
+        </div>
+        <ul id="events-list"></ul>
+      </section>
     </section>
   </main>
   <script src="app.js"></script>

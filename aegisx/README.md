@@ -45,6 +45,8 @@ uvicorn backend.app:app --reload
 
 The API is available at `http://localhost:8000`.
 
+Optional: send an `X-Actor` header to tag events with a specific identity (service/user/IP).
+
 ## Open Frontend
 
 Open `aegisx/frontend/index.html` in your browser.

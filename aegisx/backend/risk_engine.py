@@ -39,6 +39,7 @@ def calculate_risk() -> Dict[str, object]:
     prompt_times: List[datetime] = []
     deception_times: List[datetime] = []
 
+    night_activity = False
     for event in events:
         event_time = _parse_time(event["timestamp"])
         if event["type"] == "deception_access":
@@ -50,8 +51,16 @@ def calculate_risk() -> Dict[str, object]:
             reasons.append("Prompt injection attempt detected (+40)")
             prompt_times.append(event_time)
         if 0 <= event_time.hour <= 5:
-            score += 10
-            reasons.append("Night-time activity observed (+10)")
+            night_activity = True
+
+    if night_activity:
+        score += 10
+        reasons.append("Night-time activity observed (+10)")
+
+    burst_score, burst_reason = _check_bursts(prompt_times, deception_times)
+    if burst_score:
+        score += burst_score
+        reasons.append(burst_reason)
 
     correlation = _check_correlation(prompt_times, deception_times)
     if correlation:
@@ -90,3 +99,31 @@ def _dedupe_reasons(reasons: List[str]) -> List[str]:
             ordered.append(reason)
             seen.add(reason)
     return ordered
+
+
+def _check_bursts(
+    prompt_times: List[datetime],
+    deception_times: List[datetime],
+) -> Tuple[int, str]:
+    """Apply burst scoring for repeated suspicious activity."""
+    score = 0
+    reason = ""
+    if _count_within_window(prompt_times, minutes=15) >= 2:
+        score += 20
+        reason = "Multiple prompt injection attempts in 15 minutes (+20)"
+    if _count_within_window(deception_times, minutes=30) >= 3:
+        score += 20
+        reason = (
+            f"{reason}; " if reason else ""
+        ) + "Repeated deception access in 30 minutes (+20)"
+    return score, reason
+
+
+def _count_within_window(times: List[datetime], minutes: int) -> int:
+    """Count events within a rolling window from the most recent event."""
+    if not times:
+        return 0
+    sorted_times = sorted(times)
+    window_end = sorted_times[-1]
+    window_start = window_end.timestamp() - (minutes * 60)
+    return sum(1 for time in sorted_times if time.timestamp() >= window_start)

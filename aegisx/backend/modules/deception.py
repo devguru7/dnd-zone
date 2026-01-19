@@ -12,6 +12,9 @@ FAKE_ASSETS = [
     "/api/admin/backup",
     "/virtual/finance.xlsx",
     "/virtual/hr/payroll.csv",
+    "/virtual/engineering/roadmap.pdf",
+    "/virtual/secrets/keys.txt",
+    "/virtual/customer/pii_dump.json",
 ]
 
 

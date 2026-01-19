@@ -31,6 +31,14 @@ def startup() -> None:
     init_db()
 
 
+def _get_actor(client_request: Request) -> str:
+    """Resolve the actor from headers or client address."""
+    actor = client_request.headers.get("x-actor")
+    if actor:
+        return actor
+    return client_request.client.host if client_request.client else "unknown"
+
+
 @app.post("/event", response_model=EventOut)
 def create_event(event: EventIn) -> EventOut:
     """Create a generic event."""
@@ -48,8 +56,7 @@ def get_events() -> List[EventOut]:
 @app.post("/ai/check", response_model=AICheckResponse)
 def ai_check(request: AICheckRequest, client_request: Request) -> AICheckResponse:
     """Inspect a prompt and log prompt injection attempts."""
-    actor = client_request.client.host if client_request.client else "unknown"
-    verdict, reasons = handle_prompt(request.prompt, actor)
+    verdict, reasons = handle_prompt(request.prompt, _get_actor(client_request))
     return AICheckResponse(verdict=verdict, reasons=reasons)
 
 
@@ -69,16 +76,14 @@ def get_alerts() -> List[AlertOut]:
 @app.get("/internal/db/export")
 def fake_db_export(client_request: Request) -> dict:
     """Deception endpoint that logs access attempts."""
-    actor = client_request.client.host if client_request.client else "unknown"
-    register_deception_access(actor, "/internal/db/export")
+    register_deception_access(_get_actor(client_request), "/internal/db/export")
     return {"status": "ok"}
 
 
 @app.get("/api/admin/backup")
 def fake_admin_backup(client_request: Request) -> dict:
     """Deception endpoint that logs access attempts."""
-    actor = client_request.client.host if client_request.client else "unknown"
-    register_deception_access(actor, "/api/admin/backup")
+    register_deception_access(_get_actor(client_request), "/api/admin/backup")
     return {"status": "ok"}
 
 
@@ -91,15 +96,13 @@ def list_fake_assets() -> dict:
 @app.post("/deception/access")
 def access_fake_asset(asset: str, client_request: Request) -> dict:
     """Allow virtual fake file access from frontend simulations."""
-    actor = client_request.client.host if client_request.client else "unknown"
-    register_deception_access(actor, asset)
+    register_deception_access(_get_actor(client_request), asset)
     return {"status": "ok"}
 
 
 @app.post("/heartbeat")
 def heartbeat(client_request: Request) -> dict:
     """Generate a benign heartbeat event."""
-    actor = client_request.client.host if client_request.client else "unknown"
     timestamp = datetime.now(timezone.utc).isoformat()
-    add_event("heartbeat", actor, {"status": "alive"}, timestamp)
+    add_event("heartbeat", _get_actor(client_request), {"status": "alive"}, timestamp)
     return {"status": "recorded"}
