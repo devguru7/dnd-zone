@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AegisX Dashboard</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #0b1120;
+      --card: #111827;
+      --card-border: #1f2937;
+      --muted: #94a3b8;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --text: #e2e8f0;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --warning: #f97316;
+      --danger: #ef4444;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: "Inter", sans-serif;
+      margin: 0;
+      background: radial-gradient(circle at top, #111827 0%, var(--bg) 55%);
+      color: var(--text);
+    }
+    header {
+      padding: 28px 32px;
+      background: linear-gradient(90deg, #0f172a 0%, #111827 50%, #0f172a 100%);
+      border-bottom: 1px solid #1f2937;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    header .subline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 26px;
+    }
+    header p {
+      margin: 0;
+      color: var(--muted);
+    }
+    main {
+      padding: 28px 32px 40px;
+      display: grid;
+      gap: 24px;
+    }
+    .grid {
+      display: grid;
+      gap: 20px;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 18px;
+      border: 1px solid var(--card-border);
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.25);
+    }
+    .card h2 {
+      margin-top: 0;
+      font-size: 18px;
+    }
+    .risk-score {
+      font-size: 48px;
+      font-weight: 700;
+    }
+    .risk-meter {
+      height: 10px;
+      width: 100%;
+      background: #0f172a;
+      border-radius: 999px;
+      border: 1px solid #1e293b;
+      overflow: hidden;
+      margin-top: 14px;
+    }
+    .risk-meter span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.4s ease;
+    }
+    .risk-level {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+    .risk-meta {
+      color: var(--muted);
+      margin-top: 12px;
+    }
+    .actions {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    }
+    .btn {
+      background: var(--primary);
+      border: none;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .btn:hover {
+      transform: translateY(-1px);
+      background: var(--primary-dark);
+    }
+    .btn.secondary {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      color: var(--text);
+    }
+    .btn.ghost {
+      background: transparent;
+      border: 1px solid #334155;
+      color: var(--text);
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 12px;
+    }
+    li {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+    }
+    .timestamp {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #0f172a;
+      background: #38bdf8;
+    }
+    .badge.success {
+      background: #22c55e;
+    }
+    .badge.warning {
+      background: #f97316;
+    }
+    .badge.danger {
+      background: #ef4444;
+    }
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .footer {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 6px;
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .stat {
+      padding: 12px;
+      border-radius: 12px;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+    }
+    .stat strong {
+      font-size: 18px;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .inline {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      color: var(--text);
+    }
+    .panel-note {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AegisX — Unified Adaptive Cyber Defense Platform</h1>
+    <div class="subline">
+      <p>Live risk intelligence, deception telemetry, and AI prompt protection.</p>
+      <span class="pill" id="system-status">Backend: checking...</span>
+      <span class="pill" id="last-sync">Sync: --</span>
+    </div>
+  </header>
+  <main>
+    <section class="grid">
+      <section class="card" id="risk-card">
+        <div class="section-title">
+          <h2>Risk Score</h2>
+          <span class="badge">Unified</span>
+        </div>
+        <div class="risk-score" id="risk-score">--</div>
+        <div class="risk-level" id="risk-level">loading...</div>
+        <div class="risk-meter">
+          <span id="risk-meter-bar"></span>
+        </div>
+        <p class="risk-meta" id="risk-reasons"></p>
+        <p class="footer" id="risk-updated">Telemetry aligned with MITRE-style signal chains.</p>
+        <div class="stat-grid">
+          <div class="stat">
+            <strong id="alert-count">0</strong>
+            Alerts
+          </div>
+          <div class="stat">
+            <strong id="event-count">0</strong>
+            Events
+          </div>
+          <div class="stat">
+            <strong id="deception-count">0</strong>
+            Deception hits
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-title">
+          <h2>Quick Actions</h2>
+          <span class="badge">Demo</span>
+        </div>
+        <div class="actions">
+          <button class="btn" id="refresh">Refresh</button>
+          <button class="btn secondary" id="heartbeat">Send Heartbeat</button>
+          <button class="btn ghost" id="fake-access">Trigger Fake Asset</button>
+          <button class="btn ghost" id="ai-check">Run AI Check</button>
+          <button class="btn ghost" id="simulate-chain">Simulate Threat Chain</button>
+        </div>
+        <p class="timestamp" id="last-updated">Last update: --</p>
+        <p class="panel-note">
+          Quick actions generate safe demo events (no real attacks). Use them to see correlation and scoring.
+        </p>
+      </section>
+    </section>
+
+    <section class="grid">
+      <section class="card">
+        <div class="section-title">
+          <h2>Alerts</h2>
+          <span class="badge">High Signal</span>
+        </div>
+        <ul id="alerts-list"></ul>
+      </section>
+
+      <section class="card">
+        <div class="section-title">
+          <h2>Event Timeline</h2>
+          <span class="badge">Telemetry</span>
+        </div>
+        <ul id="events-list"></ul>
+      </section>
+    </section>
+
+    <section class="grid">
+      <section class="card">
+        <div class="section-title">
+          <h2>Deception Assets</h2>
+          <span class="badge warning">Trap Surface</span>
+        </div>
+        <div class="inline">
+          <select class="select" id="asset-select">
+            <option>Loading assets...</option>
+          </select>
+          <button class="btn" id="trigger-selected">Access Selected Asset</button>
+        </div>
+        <p class="panel-note">
+          Assets are fake resources that log access attempts without returning data.
+        </p>
+      </section>
+      <section class="card">
+        <div class="section-title">
+          <h2>Defense Posture</h2>
+          <span class="badge success">Operational</span>
+        </div>
+        <ul>
+          <li><strong>Prompt-injection shield</strong><br><span class="timestamp">Regex + heuristic filters active</span></li>
+          <li><strong>Deception telemetry</strong><br><span class="timestamp">High-confidence alerting enabled</span></li>
+          <li><strong>Correlation engine</strong><br><span class="timestamp">Burst + temporal scoring online</span></li>
+        </ul>
+      </section>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
